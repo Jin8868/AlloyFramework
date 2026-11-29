@@ -4,6 +4,17 @@ using UnityEngine;
 
 namespace AlloyFramework.UI
 {
+    /// <summary>
+    /// 提供平台级屏幕适配扩展入口。
+    /// </summary>
+    public static class UIScreenAdaptation
+    {
+        /// <summary>
+        /// 平台安全区修正委托（例如微信小游戏避让右上角胶囊按钮），为空时直接使用系统安全区。
+        /// </summary>
+        public static Func<int, int, Rect, Rect> SafeAreaAdjuster { get; set; }
+    }
+
     internal sealed class UIScreenAdaptationSystem : IUpdateable, IDisposable
     {
         private readonly List<IUIScreenAdaptationTarget> m_targets =
@@ -105,6 +116,10 @@ namespace AlloyFramework.UI
             }
 
             var safeArea = Screen.safeArea;
+            if (UIScreenAdaptation.SafeAreaAdjuster != null)
+            {
+                safeArea = UIScreenAdaptation.SafeAreaAdjuster(screenWidth, screenHeight, safeArea);
+            }
             var orientation = Screen.orientation;
             var currentSnapshot = new UIScreenAdaptationSnapshot(
                 screenWidth,

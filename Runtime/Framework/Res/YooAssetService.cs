@@ -89,20 +89,41 @@ namespace AlloyFramework
                     throw new InvalidOperationException("EditorSimulate mode is only available in the Editor.");
 #endif
                 case ResourcePlayMode.Offline:
+#if UNITY_WEBGL
+                    // WebGL 与微信小游戏平台不支持 OfflinePlayMode，需使用 WebPlayMode 读取内置资源。
+                    parameters = new WebPlayModeParameters
+                    {
+                        WebServerFileSystemParameters =
+                            FileSystemParameters.CreateDefaultWebServerFileSystemParameters()
+                    };
+#else
                     parameters = new OfflinePlayModeParameters
                     {
                         BuildinFileSystemParameters = FileSystemParameters.CreateDefaultBuildinFileSystemParameters()
                     };
+#endif
                     break;
                 case ResourcePlayMode.Host:
                     if (ResourceSettings.RemoteUrlProvider == null)
                         throw new InvalidOperationException("Host mode requires ResourceSettings.RemoteUrlProvider.");
+#if UNITY_WEBGL
+                    // WebGL 与微信小游戏平台不支持 HostPlayMode，需通过 WebPlayMode 的远端文件系统加载。
+                    parameters = new WebPlayModeParameters
+                    {
+                        WebServerFileSystemParameters =
+                            FileSystemParameters.CreateDefaultWebServerFileSystemParameters(),
+                        WebRemoteFileSystemParameters =
+                            FileSystemParameters.CreateDefaultWebRemoteFileSystemParameters(
+                                new RemoteServices(packageName, ResourceSettings.RemoteUrlProvider))
+                    };
+#else
                     parameters = new HostPlayModeParameters
                     {
                         BuildinFileSystemParameters = FileSystemParameters.CreateDefaultBuildinFileSystemParameters(),
                         CacheFileSystemParameters = FileSystemParameters.CreateDefaultCacheFileSystemParameters(
                             new RemoteServices(packageName, ResourceSettings.RemoteUrlProvider))
                     };
+#endif
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
