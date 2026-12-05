@@ -1,0 +1,30 @@
+{
+  "name": "Alloy.Build.WeChat.Editor",
+  "rootNamespace": "AlloyFramework.Editor",
+  "references": [
+    "Alloy.Runtime",
+    "Alloy.Build.Editor",
+    "YooAsset",
+    "YooAsset.Editor",
+    "WxEditor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ALLOYWECHAT"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.qq.weixin.minigame",
+      "expression": "",
+      "define": "ALLOYWECHAT"
+    }
+  ],
+  "noEngineReferences": false
+}

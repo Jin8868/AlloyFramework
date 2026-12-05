@@ -18,7 +18,7 @@ namespace AlloyFramework.Editor
         [SerializeField] internal EArtFontTarget Target;
         [SerializeField] internal string FontName = "ArtFont";
         [SerializeField] internal string SourceFolder = "";
-        [SerializeField] internal string OutputFolder = "Assets/ArtFonts";
+        [SerializeField] internal string OutputFolder = "Assets/Res/Fonts/ArtFont";
         [SerializeField] internal bool AutomaticMetrics = true;
         [SerializeField] internal int PointSize = 64;
         [SerializeField] internal int LineHeight = 72;
