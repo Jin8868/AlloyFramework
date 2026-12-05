@@ -82,11 +82,11 @@ namespace AlloyFramework.Editor
                 return;
             }
 
-            // 切换 TMP 字体后，TMP 会把材质重置为默认着色器，导致顶点描边/阴影参数不生效。
+            // 切换 TMP 字体或使用外部材质时，可能导致顶点描边不生效或合批中断。
             EditorGUILayout.HelpBox(
-                "当前 TMP 材质未使用顶点描边着色器或与当前字体图集不匹配，描边与阴影参数不会生效。",
+                "当前 TMP 材质未复用字体默认的顶点描边材质，描边与阴影可能不生效或导致断批。",
                 MessageType.Warning);
-            if (GUILayout.Button("同步当前字体的顶点描边材质"))
+            if (GUILayout.Button("升级并复用字体默认顶点描边材质"))
             {
                 SyncMaterialsForTargets();
             }

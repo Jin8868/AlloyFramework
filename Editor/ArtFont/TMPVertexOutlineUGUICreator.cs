@@ -11,12 +11,11 @@ namespace AlloyFramework.Editor
         // 使用包内资源路径，避免项目中同名的着色器原型被误选。
         private const string SHADERPATH =
             "Packages/com.alloy.framework/Runtime/TMP/Shaders/TMP_SDF_VertexOutline.shader";
-        private const string RESDIRECTORY = "Assets/Res"; // 项目统一资源根目录。
-        private const string MATERIALROOTDIRECTORY = RESDIRECTORY + "/Materials"; // 项目材质资源目录。
-        private const string MATERIALDIRECTORY = MATERIALROOTDIRECTORY + "/TMP"; // 生成的 TMP 顶点描边材质目录。
         private const string CREATEUNDO = "创建 TMP 顶点描边文本"; // 创建命令的撤销名称。
         private const string APPLYUNDO = "添加 TMP 顶点描边"; // 转换现有文本的撤销名称。
+        private const string UPGRADEFONTUNDO = "升级 TMP 字体为顶点描边材质"; // 升级字体默认材质的撤销名称。
         private const string APPLYMENU = "★AlloyFramework★/UI/为所选 TMP 文本添加顶点描边"; // 转换命令路径。
+        private const string UPGRADEFONTMENU = "Assets/★AlloyFramework★/升级 TMP 字体为顶点描边材质"; // 字体升级菜单路径。
         private const string DEFAULTOBJECTNAME = "tmp_text"; // 新建 TMP 顶点描边节点的默认名称。
 
         /// <summary>
@@ -39,7 +38,7 @@ namespace AlloyFramework.Editor
                 font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
             }
 
-            Material material = GetOrCreateVertexOutlineMaterial(font, font != null ? font.material : null);
+            Material material = GetOrUpgradeFontMaterial(font);
             if (material == null)
             {
                 return;
@@ -96,21 +95,67 @@ namespace AlloyFramework.Editor
             ApplyVertexOutlineToText(text, APPLYUNDO);
         }
 
+        [MenuItem(UPGRADEFONTMENU, true)]
+        private static bool ValidateUpgradeSelectedFontAssets()
+        {
+            Object[] selectedObjects = Selection.objects;
+            if (selectedObjects == null || selectedObjects.Length == 0)
+            {
+                return false;
+            }
+
+            for (int index = 0; index < selectedObjects.Length; index++)
+            {
+                if (selectedObjects[index] is TMP_FontAsset)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        [MenuItem(UPGRADEFONTMENU, false, 2003)]
+        private static void UpgradeSelectedFontAssets()
+        {
+            Object[] selectedObjects = Selection.objects;
+            if (selectedObjects == null || selectedObjects.Length == 0)
+            {
+                return;
+            }
+
+            int upgradedCount = 0;
+            for (int index = 0; index < selectedObjects.Length; index++)
+            {
+                TMP_FontAsset font = selectedObjects[index] as TMP_FontAsset;
+                if (font != null && GetOrUpgradeFontMaterial(font) != null)
+                {
+                    upgradedCount++;
+                }
+            }
+
+            if (upgradedCount > 0)
+            {
+                Debug.Log($"已完成 {upgradedCount} 个 TMP 字体默认材质的顶点描边升级。");
+            }
+        }
+
         internal static bool HasMatchingVertexOutlineMaterial(TextMeshProUGUI text)
         {
-            if (text == null || text.font == null || text.fontSharedMaterial == null)
+            if (text == null || text.font == null || text.font.material == null || text.fontSharedMaterial == null)
             {
                 return false;
             }
 
             Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(SHADERPATH);
-            if (shader == null || text.fontSharedMaterial.shader != shader)
+            if (shader == null)
             {
                 return false;
             }
 
-            Texture fontAtlas = text.font.material != null ? text.font.material.mainTexture : text.font.atlasTexture;
-            return fontAtlas == null || text.fontSharedMaterial.mainTexture == fontAtlas;
+            // 要求文本直接复用字体默认主材质，避免额外材质导致合批中断。
+            return text.fontSharedMaterial == text.font.material
+                && text.fontSharedMaterial.shader == shader;
         }
 
         internal static bool ApplyVertexOutlineToText(TextMeshProUGUI text, string undoName)
@@ -120,10 +165,7 @@ namespace AlloyFramework.Editor
                 return false;
             }
 
-            Material sourceMaterial = text.font != null && text.font.material != null
-                ? text.font.material
-                : text.fontSharedMaterial;
-            Material material = GetOrCreateVertexOutlineMaterial(text.font, sourceMaterial);
+            Material material = GetOrUpgradeFontMaterial(text.font);
             if (material == null)
             {
                 return false;
@@ -187,23 +229,19 @@ namespace AlloyFramework.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(canvas);
         }
 
-        private static Material GetOrCreateVertexOutlineMaterial(TMP_FontAsset font, Material sourceMaterial)
+        private static Material GetOrUpgradeFontMaterial(TMP_FontAsset font)
         {
-            // 需要 SDF 图集及其对应的材质参数，才能沿用字体的正确采样设置。
+            // 需要 SDF 字体及其默认主材质，所有文本共用该材质以保证合批不产生额外 DrawCall。
             if (font == null || font.material == null)
             {
-                Debug.LogError("请先导入 TMP Essential Resources，并为文本指定 TMP SDF 字体资源。");
+                Debug.LogError("请先导入 TMP Essential Resources，并为文本指定项目内的 TMP SDF 字体资源。");
                 return null;
             }
 
-            if (sourceMaterial == null)
+            Material fontMaterial = font.material;
+            if (!fontMaterial.HasProperty("_GradientScale") || fontMaterial.mainTexture == null)
             {
-                sourceMaterial = font.material;
-            }
-
-            if (!sourceMaterial.HasProperty("_GradientScale") || sourceMaterial.mainTexture == null)
-            {
-                Debug.LogError("TMP 顶点描边需要带有图集的 SDF 字体材质。", sourceMaterial);
+                Debug.LogError("TMP 顶点描边需要带有图集的 SDF 字体材质。", fontMaterial);
                 return null;
             }
 
@@ -214,57 +252,27 @@ namespace AlloyFramework.Editor
                 return null;
             }
 
-            if (sourceMaterial.shader == shader)
+            if (fontMaterial.shader == shader)
             {
-                return sourceMaterial;
+                return fontMaterial;
             }
 
-            // 同一源材质共用生成结果，避免同名字体或材质预设覆盖彼此。
-            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sourceMaterial, out string guid, out long localID))
+            // 仅就地升级项目 Assets 目录下的可写字体资产，避免修改只读包资源。
+            string fontPath = AssetDatabase.GetAssetPath(font);
+            if (string.IsNullOrEmpty(fontPath) || !fontPath.StartsWith("Assets/"))
             {
-                Debug.LogError("请将 TMP 源材质保存为项目资源后再添加顶点描边。", sourceMaterial);
+                Debug.LogError(
+                    $"字体资源不在可写的 Assets 目录中，请先在项目中创建自定义 TMP SDF 字体并设为默认字体：{fontPath}",
+                    font);
                 return null;
             }
 
-            string materialPath = $"{MATERIALDIRECTORY}/{guid}-{localID} Vertex Outline.mat";
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-            if (material != null && material.shader == shader)
-            {
-                // 字体图集更换时，同步原有材质，保持场景中的引用有效。
-                if (material.mainTexture != sourceMaterial.mainTexture)
-                {
-                    material.CopyPropertiesFromMaterial(sourceMaterial);
-                    material.mainTexture = sourceMaterial.mainTexture;
-                    EditorUtility.SetDirty(material);
-                    AssetDatabase.SaveAssetIfDirty(material);
-                }
-
-                return material;
-            }
-
-            if (!AssetDatabase.IsValidFolder(RESDIRECTORY))
-            {
-                AssetDatabase.CreateFolder("Assets", "Res");
-            }
-
-            if (!AssetDatabase.IsValidFolder(MATERIALROOTDIRECTORY))
-            {
-                AssetDatabase.CreateFolder(RESDIRECTORY, "Materials");
-            }
-
-            if (!AssetDatabase.IsValidFolder(MATERIALDIRECTORY))
-            {
-                AssetDatabase.CreateFolder(MATERIALROOTDIRECTORY, "TMP");
-            }
-
-            // 保存共享材质，保证场景和预制体重载后仍能使用对应图集。
-            material = new Material(sourceMaterial);
-            material.shader = shader;
-            material.mainTexture = sourceMaterial.mainTexture;
-            material.name = $"{sourceMaterial.name} Vertex Outline";
-            AssetDatabase.CreateAsset(material, AssetDatabase.GenerateUniqueAssetPath(materialPath));
-            AssetDatabase.SaveAssetIfDirty(material);
-            return material;
+            Undo.RecordObject(fontMaterial, UPGRADEFONTUNDO);
+            fontMaterial.shader = shader;
+            EditorUtility.SetDirty(fontMaterial);
+            EditorUtility.SetDirty(font);
+            AssetDatabase.SaveAssetIfDirty(font);
+            return fontMaterial;
         }
     }
 }
