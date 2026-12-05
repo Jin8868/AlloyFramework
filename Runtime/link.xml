@@ -1,4 +1,14 @@
 <linker>
+  <assembly fullname="Alloy.Core" preserve="all" />
   <assembly fullname="Alloy.Runtime" preserve="all" />
   <assembly fullname="UnityLogsViewer.Runtime" preserve="all" />
+  <assembly fullname="YooAsset">
+    <type fullname="YooAsset.DefaultBuildinFileSystem" preserve="all" />
+    <type fullname="YooAsset.DefaultCacheFileSystem" preserve="all" />
+    <type fullname="YooAsset.DefaultWebServerFileSystem" preserve="all" />
+    <type fullname="YooAsset.DefaultWebRemoteFileSystem" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AudioModule">
+    <type fullname="UnityEngine.AudioListener" preserve="all" />
+  </assembly>
 </linker>
