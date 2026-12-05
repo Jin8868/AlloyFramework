@@ -68,6 +68,7 @@ namespace AlloyFramework
             m_gameEntry = null;
             try
             {
+                (context.LogViewer as FrameworkLogViewer)?.BindGMProvider(null);
                 await TryStopGMAsync();
                 if (gameEntry != null) await gameEntry.ShutdownAsync();
             }
@@ -84,7 +85,9 @@ namespace AlloyFramework
         {
             try
             {
-                if (!(m_gameEntry is IGMProvider provider) || !provider.IsGMEnabled)
+                var provider = m_gameEntry as IGMProvider;
+                (logViewer as FrameworkLogViewer)?.BindGMProvider(provider);
+                if (provider == null || !provider.IsGMEnabled)
                 {
                     return;
                 }

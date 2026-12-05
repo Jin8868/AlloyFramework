@@ -4,6 +4,7 @@
   "references": [
     "Alloy.Core",
     "UniTask",
+    "UnityLogsViewer.Runtime",
     "YooAsset",
     "Unity.ugui"
   ],

@@ -71,8 +71,8 @@ namespace AlloyFramework
         /// <exception cref="InvalidOperationException">展示资源、服务器参数或运行模式不合法。</exception>
         public void Validate()
         {
-            // 框架必须能够安装固定展示组件，业务不能通过资源替换启动编排。
-            if (m_logViewerPrefab == null || m_logViewerPrefab.GetComponent<IStartupLogViewer>() == null)
+            // 框架默认提供内置日志预制体，若业务显式覆盖则仍须实现日志契约。
+            if (m_logViewerPrefab != null && m_logViewerPrefab.GetComponent<IStartupLogViewer>() == null)
             {
                 throw new InvalidOperationException("日志预制体根节点必须实现 IStartupLogViewer。");
             }

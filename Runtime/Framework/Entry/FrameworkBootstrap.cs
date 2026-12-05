@@ -64,12 +64,15 @@ namespace AlloyFramework
 
         private void InstallLogViewer()
         {
-            if (m_settings.LogViewerPrefab == null)
+            GameObject prefab = m_settings.LogViewerPrefab != null
+                ? m_settings.LogViewerPrefab
+                : Resources.Load<GameObject>(FrameworkLogViewer.RESOURCEPATH);
+            if (prefab == null)
             {
-                throw new InvalidOperationException("启动配置未指定日志预制体。");
+                throw new InvalidOperationException("找不到框架内置或启动配置的日志预制体。");
             }
 
-            m_logRoot = Instantiate(m_settings.LogViewerPrefab);
+            m_logRoot = Instantiate(prefab);
             DontDestroyOnLoad(m_logRoot);
             m_logRoot.SetActive(true);
             if (m_logRoot.GetComponent<IStartupLogViewer>() == null)

@@ -1,3 +1,4 @@
 <linker>
   <assembly fullname="Alloy.Runtime" preserve="all" />
+  <assembly fullname="UnityLogsViewer.Runtime" preserve="all" />
 </linker>
