@@ -6,7 +6,7 @@ namespace AlloyFramework.Editor
 {
     internal static class UICreationMenu
     {
-        private const string MenuPath = "GameObject/★AlloyFramework★/UI/创建界面";
+        private const string MenuPath = "GameObject/UI/★AlloyFramework★/创建界面";
 
         [MenuItem(MenuPath, false, 10)]
         private static void CreateUI(MenuCommand menuCommand)
