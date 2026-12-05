@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using AlloyFramework.Ads;
 using AlloyFramework.Audio;
-using AlloyFramework.Net;
 using AlloyFramework.Timing;
 using AlloyFramework.UI;
 using Cysharp.Threading.Tasks;
@@ -38,7 +38,7 @@ namespace AlloyFramework
             Add(new InitializeFrameworkSystemStep(new ConfigManager()));
             Add(new InitializeFrameworkSystemStep(new ModelManager()));
             Add(new InitializeFrameworkSystemStep(new AudioLifecycleManager()));
-            Add(new InitializeFrameworkSystemStep(new NetworkManager()));
+            Add(new InitializeFrameworkSystemStep(new AdManager()));
             Add(new InitializeFrameworkSystemStep(new UIManager()));
             Add(new CompleteFrameworkInitializationStep());
             Add(new StartGameEntryStep());

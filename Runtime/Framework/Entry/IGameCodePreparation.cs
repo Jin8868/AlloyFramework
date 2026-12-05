@@ -9,7 +9,7 @@ namespace AlloyFramework
     public interface IGameCodePreparation
     {
         /// <summary>
-        /// 加载业务代码并显式注册业务配置服务。
+        /// 准备静态业务程序集并显式注册业务配置服务。
         /// </summary>
         /// <param name="context">本次框架启动上下文。</param>
         /// <param name="cancellationToken">取消本次启动的令牌。</param>

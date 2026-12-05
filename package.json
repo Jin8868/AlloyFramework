@@ -4,5 +4,7 @@
   "displayName": "Alloy Framework",
   "description": "A reusable Unity client framework package.",
   "unity": "2022.3",
-  "dependencies": {}
+  "dependencies": {
+    "com.unity.textmeshpro": "3.0.9"
+  }
 }

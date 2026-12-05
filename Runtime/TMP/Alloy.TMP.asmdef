@@ -1,0 +1,10 @@
+{
+  "name": "Alloy.TMP",
+  "rootNamespace": "AlloyFramework",
+  "references": [
+    "Unity.TextMeshPro",
+    "Unity.ugui"
+  ],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

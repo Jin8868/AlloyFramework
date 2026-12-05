@@ -32,13 +32,10 @@ namespace AlloyFramework
         /// <returns>本步骤退出清理完成的任务。</returns>
         public UniTask ShutdownAsync(FrameworkStartupContext context)
         {
-            // 已加载程序集无法在这里卸载，只解除本轮结果引用。
+            // 清理本轮启动对静态业务程序集的引用及安装状态。
             var result = context.CodePreparationResult;
             result.RuntimeAssembly = null;
-            result.ReleaseID = null;
-            result.BaselineID = null;
             result.IsCompleted = false;
-            result.RequiresRestart = false;
             return UniTask.CompletedTask;
         }
     }

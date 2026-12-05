@@ -3,13 +3,6 @@ using UnityEngine;
 
 namespace AlloyFramework
 {
-    /// <summary>主包中业务代码的执行方式。</summary>
-    public enum EGameCodeMode
-    {
-        Default,
-        HybridCLR
-    }
-
     /// <summary>Player 的资源来源。</summary>
     public enum EGameResourceMode
     {
@@ -18,14 +11,12 @@ namespace AlloyFramework
     }
 
     /// <summary>
-    /// 主包内嵌的热更新入口配置，由 AOT 启动和编辑器构建共同读取。
+    /// 主包内嵌的启动配置，由 Player 启动和编辑器构建共同读取。
     /// </summary>
     public abstract class FrameworkBootSettings : ScriptableObject, IGameStartupConfigurationProvider
     {
 
-        [Header("Boot 运行模式")]
-        [SerializeField]
-        private EGameCodeMode m_codeMode = EGameCodeMode.HybridCLR; // 默认从代码资源包加载业务 DLL。
+        [Header("资源运行模式")]
         [SerializeField]
         private EGameResourceMode m_resourceMode; // 默认保留无需服务器的离线启动。
         [SerializeField]
@@ -59,7 +50,6 @@ namespace AlloyFramework
         public abstract string RuntimeAssemblyName { get; }
         /// <summary>固定的业务安装入口完整类型名称。</summary>
         public abstract string InstallerTypeName { get; }
-        public EGameCodeMode CodeMode => m_codeMode;
         public EGameResourceMode ResourceMode => m_resourceMode;
         public bool EditorHostMode => m_editorHostMode;
         public string ServerURL => m_serverURL.TrimEnd('/');
@@ -92,10 +82,9 @@ namespace AlloyFramework
             {
                 throw new InvalidOperationException("Boot 服务器地址、渠道或请求参数不合法。");
             }
-            if (!Enum.IsDefined(typeof(EGameCodeMode), m_codeMode) ||
-                !Enum.IsDefined(typeof(EGameResourceMode), m_resourceMode))
+            if (!Enum.IsDefined(typeof(EGameResourceMode), m_resourceMode))
             {
-                throw new InvalidOperationException("Boot 代码模式或资源模式不合法。");
+                throw new InvalidOperationException("Boot 资源模式不合法。");
             }
         }
 

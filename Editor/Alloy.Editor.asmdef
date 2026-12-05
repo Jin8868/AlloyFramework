@@ -3,7 +3,9 @@
   "rootNamespace": "AlloyFramework.Editor",
   "references": [
     "Alloy.Runtime",
+    "Alloy.TMP",
     "Unity.TextMeshPro",
+    "Unity.TextMeshPro.Editor",
     "Unity.ugui"
   ],
   "includePlatforms": [
