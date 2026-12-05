@@ -115,7 +115,8 @@ namespace AlloyFramework.Editor
                 }
 
                 InvokeAfterBuild(extensions, context, artifactPath, false);
-                Debug.Log($"[Build][全部完成] {target.DisplayName} | 总耗时={totalTimer.Elapsed.TotalSeconds:F1}秒 | {artifactPath}");
+                Debug.Log(
+                    $"[Build][全部完成] {target.DisplayName} | 总耗时={totalTimer.Elapsed.TotalSeconds:F1}秒 | {artifactPath}");
                 if (!Application.isBatchMode)
                 {
                     EditorUtility.RevealInFinder(artifactPath);

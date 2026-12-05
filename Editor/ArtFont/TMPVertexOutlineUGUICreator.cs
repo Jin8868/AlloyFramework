@@ -11,8 +11,9 @@ namespace AlloyFramework.Editor
         // 使用包内资源路径，避免项目中同名的着色器原型被误选。
         private const string SHADERPATH =
             "Packages/com.alloy.framework/Runtime/TMP/Shaders/TMP_SDF_VertexOutline.shader";
-        private const string ALLOYDIRECTORY = "Assets/AlloyFramework"; // 项目生成资源的根目录。
-        private const string MATERIALDIRECTORY = ALLOYDIRECTORY + "/ArtFont"; // 生成的字体材质目录。
+        private const string RESDIRECTORY = "Assets/Res"; // 项目统一资源根目录。
+        private const string MATERIALROOTDIRECTORY = RESDIRECTORY + "/Materials"; // 项目材质资源目录。
+        private const string MATERIALDIRECTORY = MATERIALROOTDIRECTORY + "/TMP"; // 生成的 TMP 顶点描边材质目录。
         private const string CREATEUNDO = "创建 TMP 顶点描边文本"; // 创建命令的撤销名称。
         private const string APPLYUNDO = "添加 TMP 顶点描边"; // 转换现有文本的撤销名称。
         private const string APPLYMENU = "★AlloyFramework★/UI/为所选 TMP 文本添加顶点描边"; // 转换命令路径。
@@ -207,14 +208,19 @@ namespace AlloyFramework.Editor
                 return material;
             }
 
-            if (!AssetDatabase.IsValidFolder(ALLOYDIRECTORY))
+            if (!AssetDatabase.IsValidFolder(RESDIRECTORY))
             {
-                AssetDatabase.CreateFolder("Assets", "AlloyFramework");
+                AssetDatabase.CreateFolder("Assets", "Res");
+            }
+
+            if (!AssetDatabase.IsValidFolder(MATERIALROOTDIRECTORY))
+            {
+                AssetDatabase.CreateFolder(RESDIRECTORY, "Materials");
             }
 
             if (!AssetDatabase.IsValidFolder(MATERIALDIRECTORY))
             {
-                AssetDatabase.CreateFolder(ALLOYDIRECTORY, "ArtFont");
+                AssetDatabase.CreateFolder(MATERIALROOTDIRECTORY, "TMP");
             }
 
             // 保存共享材质，保证场景和预制体重载后仍能使用对应图集。
