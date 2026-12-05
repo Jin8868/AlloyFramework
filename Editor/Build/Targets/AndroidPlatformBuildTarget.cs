@@ -1,6 +1,7 @@
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
+using UnityEngine.Rendering;
 
 namespace AlloyFramework.Editor
 {
@@ -38,12 +39,14 @@ namespace AlloyFramework.Editor
         }
 
         /// <summary>
-        /// 配置安卓 IL2CPP、ARM64、包体裁剪与最低 SDK 版本。
+        /// 配置安卓 IL2CPP、OpenGLES3 单图形后端、ARM64、包体裁剪与最低 SDK 版本。
         /// </summary>
         /// <param name="context">当前打包上下文。</param>
         public override void ConfigurePlayerSettings(FrameworkBuildContext context)
         {
             base.ConfigurePlayerSettings(context);
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.High);
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSize);
