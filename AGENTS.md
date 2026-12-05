@@ -24,7 +24,7 @@ Place every AlloyFramework-owned Unity editor tool under the visible root `★Al
 
 - Top menu: `★AlloyFramework★/<中文功能名>`
 - UI submenu: `★AlloyFramework★/UI/<中文功能名>`
-- Hierarchy creation menu: `GameObject/★AlloyFramework★/<中文功能名>`
+- Hierarchy creation menu: `GameObject/★AlloyFramework★/<中文功能名>` (for UI creation items: `GameObject/UI/★AlloyFramework★/<中文功能名>`)
 - Project window menu, when needed: `Assets/★AlloyFramework★/<中文功能名>`
 - `CreateAssetMenu`, when used for an AlloyFramework-owned asset: `★AlloyFramework★/<中文功能名>`
 

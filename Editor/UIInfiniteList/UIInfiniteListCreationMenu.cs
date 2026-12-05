@@ -8,13 +8,13 @@ namespace AlloyFramework.Editor
     /// <summary>创建已配置视口和内容节点的无限列表。</summary>
     internal static class UIInfiniteListCreationMenu
     {
-        [MenuItem("GameObject/★AlloyFramework★/UI/无限列表", false, 11)]
+        [MenuItem("GameObject/UI/★AlloyFramework★/无限列表", false, 11)]
         private static void CreateList(MenuCommand menuCommand)
         {
             CreateConfiguredList(menuCommand, false);
         }
 
-        [MenuItem("GameObject/★AlloyFramework★/UI/异形无限列表", false, 12)]
+        [MenuItem("GameObject/UI/★AlloyFramework★/异形无限列表", false, 12)]
         private static void CreateIrregularList(MenuCommand menuCommand)
         {
             CreateConfiguredList(menuCommand, true);
