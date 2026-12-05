@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using AlloyFramework.UI;
-using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,10 +32,10 @@ namespace AlloyFramework.Editor
         {
             rules.Add(new UIBindingRule("btn_", typeof(Button)));
             rules.Add(new UIBindingRule("txt_", typeof(Text)));
-            rules.Add(new UIBindingRule("tmp_", typeof(TMP_Text)));
+            AddOptionalRule(rules, "tmp_", "TMPro.TMP_Text, Unity.TextMeshPro");
             rules.Add(new UIBindingRule("img_", typeof(Image)));
             rules.Add(new UIBindingRule("raw_", typeof(RawImage)));
-            rules.Add(new UIBindingRule("input_", typeof(TMP_InputField)));
+            AddOptionalRule(rules, "input_", "TMPro.TMP_InputField, Unity.TextMeshPro");
             rules.Add(new UIBindingRule("toggle_", typeof(Toggle)));
             rules.Add(new UIBindingRule("slider_", typeof(Slider)));
             rules.Add(new UIBindingRule("scroll_", typeof(ScrollRect)));
@@ -45,6 +44,15 @@ namespace AlloyFramework.Editor
             rules.Add(new UIBindingRule("go_", typeof(GameObject)));
             rules.Add(new UIBindingRule("tf_", typeof(Transform)));
             rules.Add(new UIBindingRule("rt_", typeof(RectTransform)));
+        }
+
+        private static void AddOptionalRule(IList<UIBindingRule> rules, string prefix, string assemblyQualifiedName)
+        {
+            Type componentType = Type.GetType(assemblyQualifiedName, false);
+            if (componentType != null)
+            {
+                rules.Add(new UIBindingRule(prefix, componentType));
+            }
         }
 
         internal static IReadOnlyList<UIBindingRule> LoadRules()
