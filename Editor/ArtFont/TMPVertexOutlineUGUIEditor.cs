@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
@@ -39,6 +40,7 @@ namespace AlloyFramework.Editor
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
+            DrawMaterialStatusWarning();
 
             // 多选的效果类型统一后，再显示该类型专有的设置。
             EditorGUILayout.PropertyField(m_effectMode, EditorGUIUtility.TrTextContent("效果类型"));
@@ -61,13 +63,86 @@ namespace AlloyFramework.Editor
             {
                 foreach (Object selectedObject in targets)
                 {
-                    ((TMPVertexOutlineUGUI)selectedObject).ApplyVertexEffect();
+                    TMPVertexOutlineUGUI effect = (TMPVertexOutlineUGUI)selectedObject;
+                    EnsureMaterialForActiveEffect(effect);
+                    effect.ApplyVertexEffect();
                 }
             }
 
             if (showBendSettings)
             {
                 DrawBendPresetButtons();
+            }
+        }
+
+        private void DrawMaterialStatusWarning()
+        {
+            if (!HasAnyMismatchedMaterial())
+            {
+                return;
+            }
+
+            // 切换 TMP 字体后，TMP 会把材质重置为默认着色器，导致顶点描边/阴影参数不生效。
+            EditorGUILayout.HelpBox(
+                "当前 TMP 材质未使用顶点描边着色器或与当前字体图集不匹配，描边与阴影参数不会生效。",
+                MessageType.Warning);
+            if (GUILayout.Button("同步当前字体的顶点描边材质"))
+            {
+                SyncMaterialsForTargets();
+            }
+
+            EditorGUILayout.Space(4f);
+        }
+
+        private bool HasAnyMismatchedMaterial()
+        {
+            foreach (Object selectedObject in targets)
+            {
+                TMPVertexOutlineUGUI effect = selectedObject as TMPVertexOutlineUGUI;
+                if (effect == null || effect.EffectMode == ETMPVertexEffectMode.None)
+                {
+                    continue;
+                }
+
+                TextMeshProUGUI text = effect.GetComponent<TextMeshProUGUI>();
+                if (text != null && !TMPVertexOutlineUGUICreator.HasMatchingVertexOutlineMaterial(text))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void SyncMaterialsForTargets()
+        {
+            foreach (Object selectedObject in targets)
+            {
+                TMPVertexOutlineUGUI effect = selectedObject as TMPVertexOutlineUGUI;
+                if (effect == null)
+                {
+                    continue;
+                }
+
+                TextMeshProUGUI text = effect.GetComponent<TextMeshProUGUI>();
+                if (text != null)
+                {
+                    TMPVertexOutlineUGUICreator.ApplyVertexOutlineToText(text, "同步 TMP 顶点描边材质");
+                }
+            }
+        }
+
+        private static void EnsureMaterialForActiveEffect(TMPVertexOutlineUGUI effect)
+        {
+            if (effect == null || effect.EffectMode == ETMPVertexEffectMode.None)
+            {
+                return;
+            }
+
+            TextMeshProUGUI text = effect.GetComponent<TextMeshProUGUI>();
+            if (text != null && !TMPVertexOutlineUGUICreator.HasMatchingVertexOutlineMaterial(text))
+            {
+                TMPVertexOutlineUGUICreator.ApplyVertexOutlineToText(text, "同步 TMP 顶点描边材质");
             }
         }
 

@@ -17,12 +17,13 @@ namespace AlloyFramework.Editor
         private const string CREATEUNDO = "创建 TMP 顶点描边文本"; // 创建命令的撤销名称。
         private const string APPLYUNDO = "添加 TMP 顶点描边"; // 转换现有文本的撤销名称。
         private const string APPLYMENU = "★AlloyFramework★/UI/为所选 TMP 文本添加顶点描边"; // 转换命令路径。
+        private const string DEFAULTOBJECTNAME = "tmp_text"; // 新建 TMP 顶点描边节点的默认名称。
 
         /// <summary>
         /// 在当前层级中创建使用顶点描边材质的 TMP 文本。
         /// </summary>
         /// <param name="menuCommand">提供层级菜单上下文的命令。</param>
-        [MenuItem("GameObject/★AlloyFramework★/创建 TMP 顶点描边文本", false, 2001)]
+        [MenuItem("GameObject/UI/★AlloyFramework★/创建 TMP 顶点描边文本", false, 13)]
         public static void CreateVertexOutlineText(MenuCommand menuCommand)
         {
             // 在创建层级对象前确认字体和材质可用。
@@ -54,7 +55,7 @@ namespace AlloyFramework.Editor
             Canvas canvas = context != null ? context.GetComponentInParent<Canvas>(true) : null;
             GameObject parent = canvas != null ? context : GetOrCreateCanvas().gameObject;
             GameObject textObject = new GameObject(
-                "TMP 顶点描边文本", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                DEFAULTOBJECTNAME, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
             StageUtility.PlaceGameObjectInCurrentStage(textObject);
             GameObjectUtility.SetParentAndAlign(textObject, parent);
             Undo.RegisterCreatedObjectUndo(textObject, CREATEUNDO);
@@ -92,11 +93,44 @@ namespace AlloyFramework.Editor
             }
 
             TextMeshProUGUI text = Selection.activeGameObject.GetComponent<TextMeshProUGUI>();
-            Material material = GetOrCreateVertexOutlineMaterial(text.font, text.fontSharedMaterial);
-            if (material != null)
+            ApplyVertexOutlineToText(text, APPLYUNDO);
+        }
+
+        internal static bool HasMatchingVertexOutlineMaterial(TextMeshProUGUI text)
+        {
+            if (text == null || text.font == null || text.fontSharedMaterial == null)
             {
-                ApplyVertexOutlineMaterial(text, material, APPLYUNDO);
+                return false;
             }
+
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(SHADERPATH);
+            if (shader == null || text.fontSharedMaterial.shader != shader)
+            {
+                return false;
+            }
+
+            Texture fontAtlas = text.font.material != null ? text.font.material.mainTexture : text.font.atlasTexture;
+            return fontAtlas == null || text.fontSharedMaterial.mainTexture == fontAtlas;
+        }
+
+        internal static bool ApplyVertexOutlineToText(TextMeshProUGUI text, string undoName)
+        {
+            if (text == null)
+            {
+                return false;
+            }
+
+            Material sourceMaterial = text.font != null && text.font.material != null
+                ? text.font.material
+                : text.fontSharedMaterial;
+            Material material = GetOrCreateVertexOutlineMaterial(text.font, sourceMaterial);
+            if (material == null)
+            {
+                return false;
+            }
+
+            ApplyVertexOutlineMaterial(text, material, undoName);
+            return true;
         }
 
         private static Canvas GetOrCreateCanvas()
