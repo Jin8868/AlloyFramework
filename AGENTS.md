@@ -139,11 +139,42 @@ Apply the same naming and documentation rules to generators maintained by the pr
 
 Do not restyle third-party generated code such as Luban output unless the task specifically asks to customize its templates. Keep adapters around third-party code compliant with this skill.
 
+## TMP Text and Font Standard
+
+Use TextMeshPro exclusively for all runtime UI text (`TMPro.TextMeshProUGUI`) and world-space text (`TMPro.TextMeshPro`). Do not introduce legacy `UnityEngine.UI.Text` components in new UI or gameplay views.
+
+Keep one unified shared TMP material per font asset across the entire project, using the `OptimizeUnityTMP` vertex-outline shader (`TextMeshPro/Distance Field Vertex Outline`):
+
+- Do not duplicate `.mat` material presets for different outline colors, outline thicknesses, or shadow styles.
+- Configure per-text outlines, shadows, and text bending on UI text through `OptimizeUnityTMP.TMPVertexOutlineUGUI` while keeping `fontSharedMaterial` pointed at the single shared font material.
+- For world-space `TextMeshPro` components that need outlines, reuse the same shared font material and write the packed vertex-outline `Vector4` into mesh `UV3` (`SetUVs(2, ...)`) via a non-capturing `TMPro_EventManager.TEXT_CHANGED_EVENT` callback.
+- Never read or mutate `text.fontMaterial` at runtime, as it clones material instances and breaks batching; use `fontSharedMaterial` or `TMPVertexOutlineUGUI` properties instead.
+
+For production CJK / common-character main fonts, prefer a static single-page `SDFAA` atlas exported as an external linear PNG:
+
+- Configure the exported atlas texture with `sRGB = false`, `alphaIsTransparency = false`, `mipmapEnabled = false`, `isReadable = false`, `wrapMode = Clamp`, `filterMode = Bilinear`, `npotScale = None`, and `compressionQuality = 100` (`Standalone`: `Alpha8`; `iPhone` / `Android` / `WebGL`: `ASTC 5x5`).
+- Set the font asset to `AtlasPopulationMode.Static`, remove embedded sub-asset atlas textures, clear `Source Font File` references so source `.ttf`/`.otf` files are not pulled into runtime bundles, and keep the font asset directory free of unused source font files.
+- Whenever atlas dimensions or padding change, update `_MainTex`, `_TextureWidth`, `_TextureHeight`, and `_GradientScale` (`padding + 1`) on the shared material and run `ShaderUtilities.UpdateShaderRatios(material)` so runtime rendering does not dirty the material asset.
+- For unconstrained user-generated text (e.g. player nicknames), attach a lightweight OS-font dynamic fallback instead of shipping full `.ttf`/`.otf` files.
+
+See the `tmp-font-standard` skill under `.agents/skills/` in `game-template` (and derived game repositories) for the full authoring workflow and checklist.
+
+## UI Authoring and Luban Config Standards
+
+Follow the shared AlloyFramework UI authoring and Luban configuration standards across all game repositories:
+
+- **UI prefab directory separation**: keep only `UIRoot` and full page prefabs with a single root `UIView` under the project's UI root directory so `UIBindingGenerator.ValidateAll` stays clean; place reusable widgets and multi-instance list item templates in a separate `UIWidgets` directory without a root `UIView`.
+- **UI node binding prefixes**: prefix only nodes referenced by code (`btn_`, `tmp_`, `img_`, etc.), avoid duplicate generated property names across nested PrefabInstances, never put binding prefixes inside multi-instance list item templates, never hand-edit `<alloy-generated-*>` blocks or `GameUI.*.g.cs`, and register/unregister UI callbacks in `OnCreate`/`OnDispose` with named methods (no closures).
+- **Luban config modeling**: never pack multi-field parameters into opaque `string` cells (`key=value;`) or use raw strings in place of strongly-typed enums; use polymorphic Beans with multi-sheet Excel files for multi-variant configs, add `#ref=<TableName>` foreign keys and OOXML header comments, export locally with `--strict`, and keep generated `*Config` objects behind Factory/Builder boundaries rather than storing them inside runtime gameplay entities.
+
+See the `alloy-ui-authoring` and `luban-config-design` skills under `.agents/skills/` in `game-template` (and derived game repositories) for full templates and checklists.
+
 ## Completion Check
 
 Before finishing a code change, inspect the touched code for:
 
 - AlloyFramework menu paths outside `★AlloyFramework★`;
+- legacy `UnityEngine.UI.Text` usage, duplicate TMP outline materials, or runtime `text.fontMaterial` access;
 - pinyin, meaningless identifiers, snake_case, or incorrect casing;
 - private fields missing `m_`;
 - enum types missing the `E` prefix;
