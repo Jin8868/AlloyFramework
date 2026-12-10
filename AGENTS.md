@@ -157,7 +157,17 @@ For production CJK / common-character main fonts, prefer a static single-page `S
 - Whenever atlas dimensions or padding change, update `_MainTex`, `_TextureWidth`, `_TextureHeight`, and `_GradientScale` (`padding + 1`) on the shared material and run `ShaderUtilities.UpdateShaderRatios(material)` so runtime rendering does not dirty the material asset.
 - For unconstrained user-generated text (e.g. player nicknames), attach a lightweight OS-font dynamic fallback instead of shipping full `.ttf`/`.otf` files.
 
-See `Documentation~/TMPFontStandard.md` in `AlloyFramework` for the full authoring workflow and checklist.
+See the `tmp-font-standard` skill under `.agents/skills/` in `game-template` (and derived game repositories) for the full authoring workflow and checklist.
+
+## UI Authoring and Luban Config Standards
+
+Follow the shared AlloyFramework UI authoring and Luban configuration standards across all game repositories:
+
+- **UI prefab directory separation**: keep only `UIRoot` and full page prefabs with a single root `UIView` under the project's UI root directory so `UIBindingGenerator.ValidateAll` stays clean; place reusable widgets and multi-instance list item templates in a separate `UIWidgets` directory without a root `UIView`.
+- **UI node binding prefixes**: prefix only nodes referenced by code (`btn_`, `tmp_`, `img_`, etc.), avoid duplicate generated property names across nested PrefabInstances, never put binding prefixes inside multi-instance list item templates, never hand-edit `<alloy-generated-*>` blocks or `GameUI.*.g.cs`, and register/unregister UI callbacks in `OnCreate`/`OnDispose` with named methods (no closures).
+- **Luban config modeling**: never pack multi-field parameters into opaque `string` cells (`key=value;`) or use raw strings in place of strongly-typed enums; use polymorphic Beans with multi-sheet Excel files for multi-variant configs, add `#ref=<TableName>` foreign keys and OOXML header comments, export locally with `--strict`, and keep generated `*Config` objects behind Factory/Builder boundaries rather than storing them inside runtime gameplay entities.
+
+See the `alloy-ui-authoring` and `luban-config-design` skills under `.agents/skills/` in `game-template` (and derived game repositories) for full templates and checklists.
 
 ## Completion Check
 
