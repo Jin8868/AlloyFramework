@@ -11,6 +11,11 @@ namespace AlloyFramework.GM
         protected override void OnCreate()
         {
             m_openButton = View.GetOpenButton();
+            if (!m_openButton.TryGetComponent(out GMEntryDragHandler _))
+            {
+                m_openButton.gameObject.AddComponent<GMEntryDragHandler>();
+            }
+
             m_openButton.onClick.AddListener(HandleOpen);
         }
 

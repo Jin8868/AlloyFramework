@@ -159,11 +159,17 @@ For production CJK / common-character main fonts, prefer a static single-page `S
 
 See the `tmp-font-standard` skill under `.agents/skills/` in `game-template` (and derived game repositories) for the full authoring workflow and checklist.
 
+## Unity Assets and Meta Files
+
+- **All runtime assets belong under `Assets/Res/`**: never place runtime prefabs, materials, shaders, textures, or configs under `Assets/Resources/` (reserve `Assets/Resources/` strictly for bootstrap assets).
+- **Never generate `.meta` files manually**: when creating new Unity prefabs, C# scripts, shaders, materials, textures, audio, folders, or any other Unity assets, **do not create `.meta` files** — let Unity Editor generate them automatically during user refresh/compilation. Only edit existing `.meta` files (e.g. Sprite / 9-slice / compression settings) after Unity has already created them.
+
 ## UI Authoring and Luban Config Standards
 
 Follow the shared AlloyFramework UI authoring and Luban configuration standards across all game repositories:
 
 - **UI prefab directory separation**: keep only `UIRoot` and full page prefabs with a single root `UIView` under the project's UI root directory so `UIBindingGenerator.ValidateAll` stays clean; place reusable widgets and multi-instance list item templates in a separate `UIWidgets` directory without a root `UIView`.
+- **Standard 4-size button prefabs**: use the unified SuperBig / Large / Medium / Small button prefabs under `Assets/Res/Prefabs/UIWidgets/Common/` (`btn_superbig` 560×176, `btn_large` 440×144, `btn_medium` 360×104, `btn_small` 220×80) instead of inventing ad-hoc button dimensions across screens.
 - **UI node binding prefixes**: prefix only nodes referenced by code (`btn_`, `tmp_`, `img_`, etc.), avoid duplicate generated property names across nested PrefabInstances, never put binding prefixes inside multi-instance list item templates, never hand-edit `<alloy-generated-*>` blocks or `GameUI.*.g.cs`, and register/unregister UI callbacks in `OnCreate`/`OnDispose` with named methods (no closures).
 - **Luban config modeling**: never pack multi-field parameters into opaque `string` cells (`key=value;`) or use raw strings in place of strongly-typed enums; use polymorphic Beans with multi-sheet Excel files for multi-variant configs, add `#ref=<TableName>` foreign keys and OOXML header comments, export locally with `--strict`, and keep generated `*Config` objects behind Factory/Builder boundaries rather than storing them inside runtime gameplay entities.
 
@@ -173,6 +179,7 @@ See the `alloy-ui-authoring` and `luban-config-design` skills under `.agents/ski
 
 Before finishing a code change, inspect the touched code for:
 
+- manually created Unity `.meta` files (must be left for Unity Editor to generate);
 - AlloyFramework menu paths outside `★AlloyFramework★`;
 - legacy `UnityEngine.UI.Text` usage, duplicate TMP outline materials, or runtime `text.fontMaterial` access;
 - pinyin, meaningless identifiers, snake_case, or incorrect casing;
