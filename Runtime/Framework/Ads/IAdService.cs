@@ -17,5 +17,10 @@ namespace AlloyFramework.Ads
         /// <param name="id">平台广告单元标识。</param>
         /// <param name="callback">完整观看时返回 true，取消或失败时返回 false。</param>
         void ShowRewardedVideo(string id, Action<bool> callback);
+
+        /// <summary>按激励视频时长档位展示默认配置的激励视频广告。</summary>
+        /// <param name="duration">激励视频时长档位。</param>
+        /// <param name="callback">完整观看时返回 true，取消或失败时返回 false。</param>
+        void ShowRewardedVideo(ERewardVideoDuration duration, Action<bool> callback);
     }
 }

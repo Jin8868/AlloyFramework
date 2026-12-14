@@ -30,6 +30,7 @@ namespace AlloyFramework.Editor
     {
         protected virtual void ConfigureRules(IList<UIBindingRule> rules)
         {
+            rules.Add(new UIBindingRule("adbtn_", typeof(UIAdButton)));
             rules.Add(new UIBindingRule("btn_", typeof(Button)));
             rules.Add(new UIBindingRule("txt_", typeof(Text)));
             AddOptionalRule(rules, "tmp_", "TMPro.TMP_Text, Unity.TextMeshPro");
